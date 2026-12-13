@@ -1,7 +1,33 @@
 {
-"name":{"ar":"ثانوية لعنقري عائشة","fr":"Lycée Lanakri Aïcha","en":"Lanakri Aicha High School"},
-"about":{"ar":"ثانوية لعنقري عائشة مؤسسة تربوية عمومية ببلدية تاوقريت، ولاية الشلف. نعمل على توفير بيئة تعليمية تشجع على الاجتهاد والاحترام، ومرافقة تلاميذنا نحو النجاح في شهادة البكالوريا وما بعدها.","fr":"Le lycée Lanakri Aïcha est un établissement public situé à Taougrite, wilaya de Chlef. Nous offrons un cadre qui encourage le travail et le respect, et accompagnons nos élèves vers la réussite au baccalauréat et au-delà.","en":"Lanakri Aicha High School is a public school in Taougrite, Chlef. We offer a setting that encourages effort and respect, and support our students towards success in the Baccalaureate and beyond."},
-"branches":{"ar":"","fr":"","en":""},
-"phone":"","email":"",
-"news":[{"date":"2026-12-13","ar":"مرحباً بكم في الموقع الجديد للثانوية","fr":"Bienvenue sur le nouveau site du lycée","en":"Welcome to the school’s new website"}]
+ "name": {
+  "ar": "ثانوية لعنقري عائشة",
+  "fr": "Lycée Lanakri Aïcha",
+  "en": "Lanakri Aicha High School"
+ },
+ "about": {
+  "ar": "ثانوية لعنقري عائشة مؤسسة تربوية عمومية ببلدية تاوقريت، ولاية الشلف. نعمل على توفير بيئة تعليمية تشجع على الاجتهاد والاحترام، ومرافقة تلاميذنا نحو النجاح في شهادة البكالوريا وما بعدها.",
+  "fr": "Le lycée Lanakri Aïcha est un établissement public situé à Taougrite, wilaya de Chlef. Nous offrons un cadre qui encourage le travail et le respect, et accompagnons nos élèves vers la réussite au baccalauréat et au-delà.",
+  "en": "Lanakri Aicha High School is a public school in Taougrite, Chlef. We offer a setting that encourages effort and respect, and support our students towards success in the Baccalaureate and beyond."
+ },
+ "branches": {
+  "ar": "",
+  "fr": "",
+  "en": ""
+ },
+ "phone": "",
+ "email": "",
+ "news": [
+  {
+   "date": "2026-12-13",
+   "ar": "just to try",
+   "fr": "",
+   "en": ""
+  },
+  {
+   "date": "2026-12-13",
+   "ar": "مرحباً بكم في الموقع الجديد للثانوية",
+   "fr": "Bienvenue sur le nouveau site du lycée",
+   "en": "Welcome to the school’s new website"
+  }
+ ]
 }
