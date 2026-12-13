@@ -5,106 +5,108 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>لوحة التحكم</title>
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f8f7;--card:#fff;--ink:#102c2e;--deep:#0b4a4c;--sun:#f2b134;--line:#c5d9d6}
+:root{--bg:#f4f8f7;--card:#fff;--ink:#102c2e;--line:#c5d9d6}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#081b1c;--card:#0f2a2c;--ink:#e6f4f1;--line:#2a5557}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,sans-serif;line-height:1.7}
-header{background:var(--deep);color:#fff;padding:14px 6%;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;border-bottom:5px solid var(--sun)}
-header a{color:#fff;margin-inline-end:12px}
-h1,h2{font-family:'Reem Kufi',Tajawal,sans-serif;margin:0}
-main{max-width:680px;margin:auto;padding:20px 16px 110px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
-input,textarea,button{font:inherit}
-input:not([type=checkbox]),textarea{width:100%;padding:10px;margin:4px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+body{margin:0 auto;max-width:680px;padding:16px 16px 100px;background:var(--bg);color:var(--ink);font-family:Tahoma,sans-serif;line-height:1.7}
+[hidden]{display:none!important}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+input,textarea,select,button{font:inherit;box-sizing:border-box}
+input:not([type=checkbox]),textarea,select{width:100%;padding:9px;margin:4px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 textarea{min-height:90px}
-button{cursor:pointer;padding:6px 18px;border-radius:24px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.main{background:var(--sun);border-color:var(--sun);color:#102c2e;font-weight:700}
-[aria-pressed=true]{background:var(--deep);color:#fff}
-.tabs{display:flex;gap:8px;margin-bottom:16px}
-#bar{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);padding:12px;text-align:center}
-#msg{margin-inline-start:12px}p{white-space:pre-line}
+button{cursor:pointer;padding:4px 16px;border-radius:20px;border:0;background:#0b4a4c;color:#fff;margin-inline-end:6px}
+img{width:100px;height:70px;object-fit:cover;border-radius:8px;margin:4px}
+#bar{position:fixed;bottom:0;inset-inline:0;padding:12px;text-align:center;background:var(--card);border-top:3px solid #f2b134}
 </style>
 </head>
 <body>
-<header><h1>لوحة التحكم</h1><div><a href="./" target="_blank">عرض الموقع</a><button id="out" hidden>خروج</button></div></header>
-<main>
+<h1>لوحة التحكم</h1>
+<a href="./" target="_blank">عرض الموقع</a>
 <div id="login" class="box">
-<h2>تسجيل الدخول</h2>
 <input id="token" type="password" dir="ltr" placeholder="Token">
-<label><input id="keep" type="checkbox"> تذكّرني (على جهازي الشخصي فقط)</label><br>
-<button id="enter" class="main">دخول</button>
+<label><input id="keep" type="checkbox"> تذكّرني (جهازي الشخصي فقط)</label><br>
+<button id="enter">دخول</button>
 </div>
 <div id="panel" hidden>
-<div class="tabs"><button id="t1" aria-pressed="true">الإعلانات (<span id="count">0</span>)</button><button id="t2" aria-pressed="false">معلومات الثانوية</button></div>
-<div id="p1">
 <div class="box"><h2 id="ft">إعلان جديد</h2>
-<textarea id="ar" placeholder="نص الإعلان بالعربية"></textarea>
+<select id="cat"><option value="study">دراسة واختبارات</option><option value="events">أنشطة وتظاهرات</option><option value="parents">للأولياء</option><option value="urgent">عاجل</option></select>
+<textarea id="ar" placeholder="السطر الأول هو العنوان، ثم التفاصيل"></textarea>
 <textarea id="fr" placeholder="Français (اختياري)" dir="ltr"></textarea>
 <textarea id="en" placeholder="English (optional)" dir="ltr"></textarea>
-<button id="add" class="main">إضافة</button> <button id="cancel" hidden>إلغاء التعديل</button></div>
+<label>صورة (اختيارية)<input id="pic" type="file" accept="image/*"></label>
+<button id="add">تأكيد الإعلان</button></div>
 <div id="list"></div>
+<div class="box"><h2>صور الواجهة المتحركة</h2><input id="slides" type="file" accept="image/*" multiple><div id="photos"></div></div>
+<div class="box" id="info"><h2>معلومات الثانوية</h2></div>
 </div>
-<div id="p2" class="box" hidden></div>
-</div>
-</main>
-<div id="bar" hidden><button id="save" class="main">حفظ ونشر</button><span id="msg" role="status"></span></div>
+<div id="bar"><button id="save" hidden>حفظ ونشر</button><span id="msg" role="status"></span></div>
 <script>
 const $=i=>document.getElementById(i);
 const owner=location.hostname.split(".")[0];
 const first=location.pathname.split("/")[1];
 const repo=first&&!first.endsWith(".html")?first:location.hostname;
-const API="https://api.github.com/repos/"+owner+"/"+repo+"/contents/content.json";
-let D,sha,token="",edit=null,dirty=false;
+const BASE="https://api.github.com/repos/"+owner+"/"+repo+"/contents/";
+let D,sha,token="",edit=null,dirty=false,busy=false;
 try{token=localStorage.getItem("lycee_token")||""}catch(e){}
 $("token").value=token;$("keep").checked=!!token;
 const say=t=>{$("msg").textContent=t};
-const change=()=>{dirty=true;say("لديك تغييرات غير محفوظة")};
-const head=()=>({Authorization:"Bearer "+token,Accept:"application/vnd.github+json"});
-const btn=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;return b};
-function reset(){edit=null;$("ar").value=$("fr").value=$("en").value="";$("ft").textContent="إعلان جديد";$("add").textContent="إضافة";$("cancel").hidden=true}
+const change=()=>{dirty=true;say("تغييرات غير محفوظة، اضغط حفظ ونشر")};
+async function api(path,body){
+const r=await fetch(BASE+path,{method:body?"PUT":"GET",cache:"no-store",headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"},body:body&&JSON.stringify(body)});
+if(!r.ok)throw r.status;return r.json()}
+async function upload(file){
+const img=await createImageBitmap(file),s=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement("canvas");
+c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+const path="images/"+Date.now()+".jpg";
+await api(path,{message:"add image",content:c.toDataURL("image/jpeg",.8).split(",")[1]});
+return path}
+const el=(t,x)=>{const e=document.createElement(t);e.textContent=x||"";return e};
+const btn=(t,f)=>{const b=el("button",t);b.onclick=()=>f(b);return b};
+const sure=f=>b=>{if(b.textContent=="حذف"){b.textContent="اضغط للتأكيد";return}f();change();list()};
+function reset(){edit=null;["ar","fr","en","pic"].forEach(i=>$(i).value="");$("ft").textContent="إعلان جديد"}
 function list(){
-$("count").textContent=D.news.length;
-$("list").replaceChildren(...D.news.map(n=>{const d=document.createElement("div");d.className="box";
-const s=document.createElement("small");s.textContent=n.date;const p=document.createElement("p");p.textContent=n.ar;
-d.append(s,p,btn("تعديل",()=>{edit=n;["ar","fr","en"].forEach(l=>$(l).value=n[l]||"");$("ft").textContent="تعديل الإعلان";$("add").textContent="تأكيد التعديل";$("cancel").hidden=false;scrollTo(0,0)})," ",
-btn("حذف",e=>{const b=e.target;if(b.textContent=="حذف"){b.textContent="اضغط للتأكيد";return}D.news.splice(D.news.indexOf(n),1);if(edit==n)reset();list();change()}));return d}));
+$("list").replaceChildren(...D.news.map(n=>{const d=el("div");d.className="box";
+d.append(el("p",n.date+" — "+n.ar.split("\n")[0]),btn("تعديل",()=>{edit=n;["ar","fr","en"].forEach(l=>$(l).value=n[l]||"");$("cat").value=n.cat||"study";$("ft").textContent="تعديل الإعلان";scrollTo(0,0)}),btn("حذف",sure(()=>{D.news.splice(D.news.indexOf(n),1);if(edit==n)reset()})));return d}));
+$("photos").replaceChildren(...D.photos.map((p,i)=>{const d=el("div"),m=el("img");m.src=p;m.alt="";d.append(m,btn("حذف",sure(()=>D.photos.splice(i,1))));return d}));
 }
-const F=[["about","ar","النبذة بالعربية"],["about","fr","النبذة بالفرنسية"],["about","en","النبذة بالإنجليزية"],["branches","ar","الشعب بالعربية"],["branches","fr","الشعب بالفرنسية"],["branches","en","الشعب بالإنجليزية"],["name","ar","الاسم بالعربية"],["name","fr","الاسم بالفرنسية"],["name","en","الاسم بالإنجليزية"],["phone",null,"الهاتف"],["email",null,"البريد الإلكتروني"]];
-function tab(n){[1,2].forEach(i=>{$("p"+i).hidden=i!=n;$("t"+i).setAttribute("aria-pressed",i==n)})}
-$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);
-$("cancel").onclick=reset;
+const F=[["about","ar","النبذة بالعربية"],["about","fr","النبذة بالفرنسية"],["about","en","النبذة بالإنجليزية"],["branches","ar","الشعب بالعربية"],["name","fr","الاسم بالفرنسية"],["phone",0,"الهاتف"],["email",0,"البريد"],["bac",0,"تاريخ البكالوريا"]];
 $("enter").onclick=async()=>{
-token=$("token").value.trim();$("bar").hidden=false;say("جارٍ الدخول...");
+token=$("token").value.trim();say("جارٍ الدخول...");
 try{
-const r=await fetch(API,{headers:head(),cache:"no-store"});
-if(!r.ok)throw r.status;
-const j=await r.json();sha=j.sha;
+const j=await api("content.json");sha=j.sha;
 D=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,"")),c=>c.charCodeAt(0))));
+D.photos=D.photos||[];D.bac=D.bac||"2027-06-06";
+D.news.forEach((n,i)=>n.id=n.id||"o"+(D.news.length-i));
 try{$("keep").checked?localStorage.setItem("lycee_token",token):localStorage.removeItem("lycee_token")}catch(e){}
-$("p2").replaceChildren(...F.map(([k,l,label])=>{const w=document.createElement("label");w.textContent=label;const t=document.createElement(k=="about"||k=="branches"?"textarea":"input");t.value=l?D[k][l]:D[k];t.oninput=()=>{l?D[k][l]=t.value:D[k]=t.value;change()};w.append(t);return w}));
-list();$("login").hidden=true;$("panel").hidden=false;$("out").hidden=false;say("");
-}catch(e){say("تعذّر الدخول، تأكد من الرمز وصلاحياته ("+e+")")}
+$("info").append(...F.map(([k,l,label])=>{const w=el("label",label),t=el(k=="about"||k=="branches"?"textarea":"input");if(k=="bac")t.type="date";t.value=(l?D[k][l]:D[k])||"";t.oninput=()=>{l?D[k][l]=t.value:D[k]=t.value;change()};w.append(t);return w}));
+list();$("login").hidden=true;$("panel").hidden=$("save").hidden=false;say("");
+}catch(e){say("تعذّر الدخول، تأكد من الرمز ("+e+")")}
 };
-$("add").onclick=()=>{
-const v={ar:$("ar").value.trim(),fr:$("fr").value.trim(),en:$("en").value.trim()};
+$("add").onclick=async()=>{
+if(busy)return;
+const v={cat:$("cat").value,ar:$("ar").value.trim(),fr:$("fr").value.trim(),en:$("en").value.trim()},f=$("pic").files[0];
 if(!v.ar)return say("اكتب النص بالعربية أولاً");
-edit?Object.assign(edit,v):D.news.unshift({date:new Date().toLocaleDateString("en-CA"),...v});
+busy=true;
+try{
+if(f){say("جارٍ رفع الصورة...");v.img=await upload(f)}
+edit?Object.assign(edit,v):D.news.unshift({id:"n"+Date.now(),date:new Date().toLocaleDateString("en-CA"),...v});
 reset();list();change();
+}catch(e){say("تعذّر رفع الصورة ("+e+")")}
+busy=false;
+};
+$("slides").onchange=async e=>{
+try{for(const f of e.target.files){say("جارٍ رفع الصور...");D.photos.push(await upload(f));change();list()}}
+catch(x){say("تعذّر رفع الصورة ("+x+")")}
+e.target.value="";
 };
 $("save").onclick=async()=>{
-if(!D)return;
-say("جارٍ الحفظ...");$("save").disabled=true;
+say("جارٍ الحفظ...");
 try{
 const content=btoa(Array.from(new TextEncoder().encode(JSON.stringify(D,null,1)),b=>String.fromCharCode(b)).join(""));
-const r=await fetch(API,{method:"PUT",headers:head(),body:JSON.stringify({message:"update content",content,sha})});
-if(!r.ok)throw r.status;
-sha=(await r.json()).content.sha;dirty=false;say("تم الحفظ ✓ يظهر بعد دقيقة أو دقيقتين");
+sha=(await api("content.json",{message:"update content",content,sha})).content.sha;
+dirty=false;say("تم الحفظ ✓ يظهر بعد دقيقة أو دقيقتين");
 }catch(e){say("لم يتم الحفظ ("+e+")")}
-$("save").disabled=false;
 };
-$("out").onclick=()=>{try{localStorage.removeItem("lycee_token")}catch(e){}location.reload()};
 onbeforeunload=e=>{if(dirty)e.preventDefault()};
 </script>
 </body>

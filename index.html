@@ -4,69 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ثانوية لعنقري عائشة</title>
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f8f7;--card:#fff;--ink:#102c2e;--deep:#0b4a4c;--sun:#f2b134;--line:#d3e3e0}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#081b1c;--card:#0f2a2c;--ink:#e6f4f1;--line:#1f4446}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:70px}
+*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,sans-serif;line-height:1.8}
-h1,h2{font-family:'Reem Kufi',Tajawal,sans-serif;line-height:1.35;margin:0}
-nav{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:10px 5%;background:var(--deep);color:#fff}
-nav a{color:#fff;text-decoration:none;margin-inline-end:16px}
-button{font:inherit;padding:0 12px;border-radius:20px;border:1px solid #ffffff55;background:none;color:#fff;cursor:pointer}
-button[aria-pressed=true]{background:var(--sun);color:#102c2e;border-color:var(--sun)}
-.hero{color:#fff;padding:56px 7% 72px;display:flex;flex-wrap:wrap-reverse;gap:32px;align-items:center;justify-content:center;background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23ffffff' stroke-opacity='.09'%3E%3Cpath d='M18 18h36v36H18zM36 11l25 25-25 25-25-25z'/%3E%3C/svg%3E")}
-.hero div{flex:1 1 300px;max-width:560px}
-h1{font-size:clamp(2.2rem,7vw,4.2rem)}
-.arch{width:220px;height:290px;border:3px solid var(--sun);border-radius:110px 110px 12px 12px;padding:10px;display:flex}
-.arch svg{width:100%;height:100%;background:#fff1;border-radius:100px 100px 6px 6px}
-.go{display:inline-block;background:var(--sun);color:#102c2e;padding:8px 26px;border-radius:30px;text-decoration:none;font-weight:700}
-main{max-width:980px;margin:auto;padding:0 5%}
-section{padding:48px 0 0}
-h2{font-size:1.9rem;margin-bottom:18px}
-#news{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-article{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--sun);border-radius:14px;padding:18px}
-article:first-child{grid-column:1/-1;font-size:1.35rem}
-p{white-space:pre-line}time{opacity:.65;font-size:.9rem}
-.about{background:var(--card);border-radius:120px 120px 14px 14px;border:1px solid var(--line);padding:48px 8% 24px;text-align:center}
-footer{margin-top:64px;padding:32px;text-align:center;background:var(--deep);color:#fff}
+h1,h2,h3{font-family:'Reem Kufi',Tajawal,sans-serif;line-height:1.4;margin:0 0 10px}
+nav{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:10px 4%;background:var(--deep)}
+nav div{display:flex;gap:8px}
+a{color:inherit;text-decoration:none}
+nav a,nav button,.chip{font:inherit;padding:2px 14px;border-radius:20px;border:1px solid #ffffff44;background:none;color:#fff;cursor:pointer}
+nav .on,.chip.on,.go{background:var(--sun);border-color:var(--sun);color:#102c2e}
+.hero{min-height:380px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 6%;color:#fff;background:var(--deep) center/cover;transition:background-image .8s}
+h1{font-size:clamp(2.2rem,7vw,4rem)}
+.go{display:inline-block;padding:8px 26px;border-radius:30px;font-weight:700}
+.count{font-size:3rem;color:var(--sun);font-weight:700}
+main{max-width:980px;margin:auto;padding:32px 5%;min-height:50vh}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-bottom:32px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .2s}
+.card:hover{transform:translateY(-5px)}
+.card img{width:100%;height:170px;object-fit:cover}
+.card div{padding:16px;flex:1}
+.tag{display:inline-block;background:var(--sun);color:#102c2e;border-radius:12px;padding:0 10px;font-size:.85rem}
+.more{display:inline-block;border:1px solid var(--sun);border-radius:20px;padding:0 16px}
+.chip{color:var(--ink);border-color:var(--line);margin:0 0 16px 6px}
+.full img{max-width:100%;border-radius:16px}.full p{white-space:pre-line}
+footer{padding:24px;text-align:center;background:var(--deep);color:#fff}
 </style>
 </head>
 <body>
-<nav><div><a href="#n" id="l0"></a><a href="#a" id="l1"></a><a href="#b" id="l2"></a></div>
-<div><button data-l="ar">ع</button> <button data-l="fr">FR</button> <button data-l="en">EN</button></div></nav>
-<header class="hero">
-<div><h1 id="name">ثانوية لعنقري عائشة</h1><p id="place"></p><a class="go" href="#n" id="go"></a></div>
-<span class="arch"><svg viewBox="0 0 100 130" role="img" aria-label="logo"><circle cx="50" cy="48" r="14" fill="#f2b134"/><path d="M14 66q20-9 36 6q16-15 36-6v30q-20-7-36 6q-16-13-36-6z" fill="#fff"/></svg></span>
-</header>
-<main>
-<section id="n"><h2 id="h0"></h2><div id="news"></div></section>
-<section id="a"><div class="about"><h2 id="h1"></h2><p id="about"></p></div></section>
-<section id="b"><h2 id="h2"></h2><p id="branches"></p></section>
-</main>
-<footer><h2 id="fn"></h2><div id="contact"></div></footer>
+<nav><div id="menu"></div><div><button data-l="ar">ع</button><button data-l="fr">FR</button><button data-l="en">EN</button></div></nav>
+<div id="view"></div>
+<footer id="foot"></footer>
 <script>
-const U={ar:["الإعلانات","عن الثانوية","الشعب الدراسية","تاوقريت، ولاية الشلف","آخر الإعلانات","تعذّر تحميل المحتوى"],fr:["Annonces","Le lycée","Filières","Taougrite, wilaya de Chlef","Voir les annonces","Contenu indisponible"],en:["Announcements","About","Streams","Taougrite, Chlef","See announcements","Content unavailable"]};
-let L="ar",D;
+const U={
+ar:{home:"الرئيسية",news:"الإعلانات",contact:"اتصل بنا",about:"عن الثانوية",place:"تاوقريت، ولاية الشلف",more:"اقرأ المزيد",all:"الكل",back:"رجوع",days:"يوماً على البكالوريا",soon:"ستُضاف قريباً",map:"الموقع على الخريطة",phone:"الهاتف",email:"البريد",none:"لا توجد إعلانات",cats:{study:"دراسة واختبارات",events:"أنشطة وتظاهرات",parents:"للأولياء",urgent:"عاجل"}},
+fr:{home:"Accueil",news:"Annonces",contact:"Contact",about:"Le lycée",place:"Taougrite, wilaya de Chlef",more:"Lire la suite",all:"Tout",back:"Retour",days:"jours avant le bac",soon:"Bientôt disponible",map:"Voir sur la carte",phone:"Téléphone",email:"E-mail",none:"Aucune annonce",cats:{study:"Études et examens",events:"Activités",parents:"Parents",urgent:"Urgent"}},
+en:{home:"Home",news:"Announcements",contact:"Contact",about:"About",place:"Taougrite, Chlef",more:"Read more",all:"All",back:"Back",days:"days until the Baccalaureate",soon:"Coming soon",map:"View on map",phone:"Phone",email:"Email",none:"No announcements",cats:{study:"Study and exams",events:"Activities",parents:"Parents",urgent:"Urgent"}}};
+let L="ar",D,filter="",slide=0;
 const $=i=>document.getElementById(i);
-const el=(t,x)=>{const e=document.createElement(t);e.textContent=x||"";return e};
-const tr=o=>o[L]||o.ar||"";
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const tr=o=>esc(o&&(o[L]||o.ar));
+const nid=(n,i)=>n.id||"o"+(D.news.length-i);
+function card(n,i){const u=U[L],t=n[L]||n.ar;return `<a class="card" href="#news/${esc(nid(n,i))}">${n.img?`<img src="${esc(n.img)}" alt="">`:""}<div>${u.cats[n.cat]?`<span class="tag">${u.cats[n.cat]}</span> `:""}<small>${esc(n.date)}</small><h3>${esc(t.split("\n")[0].slice(0,70))}</h3><span class="more">${u.more}</span></div></a>`}
 function render(){
-const u=U[L];document.documentElement.lang=L;document.documentElement.dir=L=="ar"?"rtl":"ltr";
-[0,1,2].forEach(i=>$("h"+i).textContent=$("l"+i).textContent=u[i]);
-$("place").textContent=u[3];$("go").textContent=u[4];
-document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==L));
+const u=U[L],[page,id]=location.hash.slice(1).split("/"),p=page||"home";
+document.documentElement.lang=L;document.documentElement.dir=L=="ar"?"rtl":"ltr";
+$("menu").innerHTML=["home","news","contact"].map(k=>`<a class="${p==k?"on":""}" href="#${k}">${u[k]}</a>`).join("");
+document.querySelectorAll("[data-l]").forEach(b=>b.className=b.dataset.l==L?"on":"");
 if(!D)return;
-$("name").textContent=$("fn").textContent=document.title=tr(D.name);
-$("about").textContent=tr(D.about);
-$("branches").textContent=tr(D.branches);$("b").hidden=$("l2").hidden=!tr(D.branches);
-$("news").replaceChildren(...D.news.map(n=>{const a=el("article");a.append(el("time",n.date),el("p",n[L]||n.ar));return a}));
-$("contact").textContent=[D.phone,D.email].filter(Boolean).join(" | ")||u[3];
+document.title=D.name[L]||D.name.ar;$("foot").innerHTML=tr(D.name)+"<br>"+u.place;
+const cards=D.news.map((n,i)=>({n,i}));let h="";
+if(p=="news"&&id){const x=cards.find(c=>nid(c.n,c.i)==id);h=`<main class="full"><a class="more" href="#news">${u.back}</a>`+(x?`<p><small>${esc(x.n.date)}</small></p>${x.n.img?`<img src="${esc(x.n.img)}" alt="">`:""}<p>${tr(x.n)}</p>`:`<p>${u.none}</p>`)+"</main>"}
+else if(p=="news"){h=`<main><h2>${u.news}</h2>`+["",...Object.keys(u.cats)].map(k=>`<button class="chip ${filter==k?"on":""}" data-c="${k}">${k?u.cats[k]:u.all}</button>`).join("")+`<div class="grid">${cards.filter(c=>!filter||c.n.cat==filter).map(c=>card(c.n,c.i)).join("")||u.none}</div></main>`}
+else if(p=="contact"){h=`<main><h2>${u.contact}</h2><div class="grid">${[[u.phone,D.phone],[u.email,D.email]].map(([a,b])=>`<div class="card"><div><h3>${a}</h3>${esc(b)||u.soon}</div></div>`).join("")}</div><a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Lycée Taougrite Chlef")}">${u.map}</a></main>`}
+else{const d=Math.ceil((new Date(D.bac||"2027-06-06")-new Date())/864e5);h=`<header class="hero" id="hero"><h1>${tr(D.name)}</h1><p>${u.place}</p>${d>0?`<div><span class="count">${d}</span> ${u.days}</div>`:""}<a class="go" href="#news">${u.news}</a></header><main><h2>${u.news}</h2><div class="grid">${cards.slice(0,3).map(c=>card(c.n,c.i)).join("")}</div><h2>${u.about}</h2><p>${tr(D.about)}</p><p>${tr(D.branches)}</p></main>`}
+$("view").innerHTML=h;show();
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{filter=b.dataset.c;render()});
 }
+function show(){const e=$("hero"),P=D.photos||[];if(e&&P.length)e.style.backgroundImage=`linear-gradient(#062a2bbb,#062a2bbb),url("${encodeURI(P[slide%P.length])}")`}
+setInterval(()=>{slide++;if(D)show()},5000);
 document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{L=b.dataset.l;render()});
+onhashchange=()=>{render();scrollTo(0,0)};
 render();
-fetch("content.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{D=d;render()}).catch(()=>$("news").textContent=U[L][5]);
+fetch("content.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{D=d;render()}).catch(()=>$("view").textContent="تعذّر تحميل المحتوى");
 </script>
 </body>
 </html>
