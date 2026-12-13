@@ -4,52 +4,69 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ثانوية لعنقري عائشة</title>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7f9fc;--card:#fff;--ink:#14233d;--navy:#14315c;--gold:#e0a526}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1626;--card:#16233a;--ink:#e8eefb}}
+:root{--bg:#f4f8f7;--card:#fff;--ink:#102c2e;--deep:#0b4a4c;--sun:#f2b134;--line:#d3e3e0}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#081b1c;--card:#0f2a2c;--ink:#e6f4f1;--line:#1f4446}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,sans-serif;line-height:1.8}
-header{background:var(--navy);color:#fff;text-align:center;padding:16px 6% 40px;border-bottom:8px solid var(--gold)}
-h1{font-size:clamp(1.9rem,7vw,3.2rem);margin:8px 0}
-button{font:inherit;padding:2px 14px;border-radius:6px;border:1px solid var(--gold);background:none;color:#fff;cursor:pointer}
-main{max-width:760px;margin:auto;padding:16px 5%}
-article{background:var(--card);border-inline-start:5px solid var(--gold);padding:8px 16px;margin:12px 0;border-radius:6px}
-p{white-space:pre-line}small{opacity:.7}
-footer{text-align:center;padding:24px;background:var(--navy);color:#fff}
+h1,h2{font-family:'Reem Kufi',Tajawal,sans-serif;line-height:1.35;margin:0}
+nav{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:10px 5%;background:var(--deep);color:#fff}
+nav a{color:#fff;text-decoration:none;margin-inline-end:16px}
+button{font:inherit;padding:0 12px;border-radius:20px;border:1px solid #ffffff55;background:none;color:#fff;cursor:pointer}
+button[aria-pressed=true]{background:var(--sun);color:#102c2e;border-color:var(--sun)}
+.hero{color:#fff;padding:56px 7% 72px;display:flex;flex-wrap:wrap-reverse;gap:32px;align-items:center;justify-content:center;background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23ffffff' stroke-opacity='.09'%3E%3Cpath d='M18 18h36v36H18zM36 11l25 25-25 25-25-25z'/%3E%3C/svg%3E")}
+.hero div{flex:1 1 300px;max-width:560px}
+h1{font-size:clamp(2.2rem,7vw,4.2rem)}
+.arch{width:220px;height:290px;border:3px solid var(--sun);border-radius:110px 110px 12px 12px;padding:10px;display:flex}
+.arch svg{width:100%;height:100%;background:#fff1;border-radius:100px 100px 6px 6px}
+.go{display:inline-block;background:var(--sun);color:#102c2e;padding:8px 26px;border-radius:30px;text-decoration:none;font-weight:700}
+main{max-width:980px;margin:auto;padding:0 5%}
+section{padding:48px 0 0}
+h2{font-size:1.9rem;margin-bottom:18px}
+#news{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+article{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--sun);border-radius:14px;padding:18px}
+article:first-child{grid-column:1/-1;font-size:1.35rem}
+p{white-space:pre-line}time{opacity:.65;font-size:.9rem}
+.about{background:var(--card);border-radius:120px 120px 14px 14px;border:1px solid var(--line);padding:48px 8% 24px;text-align:center}
+footer{margin-top:64px;padding:32px;text-align:center;background:var(--deep);color:#fff}
 </style>
 </head>
 <body>
-<header>
-<nav><button data-l="ar">ع</button> <button data-l="fr">FR</button> <button data-l="en">EN</button></nav>
-<svg width="90" height="90" viewBox="0 0 100 100" role="img" aria-label="logo"><circle cx="50" cy="34" r="14" fill="#e0a526"/><path d="M10 52q22-10 40 6q18-16 40-6v32q-22-8-40 6q-18-14-40-6z" fill="#fff"/><path d="M50 58v32" stroke="#14315c" stroke-width="3"/></svg>
-<h1 id="name">ثانوية لعنقري عائشة</h1>
-<div id="place"></div>
+<nav><div><a href="#n" id="l0"></a><a href="#a" id="l1"></a><a href="#b" id="l2"></a></div>
+<div><button data-l="ar">ع</button> <button data-l="fr">FR</button> <button data-l="en">EN</button></div></nav>
+<header class="hero">
+<div><h1 id="name">ثانوية لعنقري عائشة</h1><p id="place"></p><a class="go" href="#n" id="go"></a></div>
+<span class="arch"><svg viewBox="0 0 100 130" role="img" aria-label="logo"><circle cx="50" cy="48" r="14" fill="#f2b134"/><path d="M14 66q20-9 36 6q16-15 36-6v30q-20-7-36 6q-16-13-36-6z" fill="#fff"/></svg></span>
 </header>
 <main>
-<section><h2 id="hn"></h2><div id="news"></div></section>
-<section><h2 id="ha"></h2><p id="about"></p></section>
-<section id="bs"><h2 id="hb"></h2><p id="branches"></p></section>
+<section id="n"><h2 id="h0"></h2><div id="news"></div></section>
+<section id="a"><div class="about"><h2 id="h1"></h2><p id="about"></p></div></section>
+<section id="b"><h2 id="h2"></h2><p id="branches"></p></section>
 </main>
-<footer><div id="contact"></div></footer>
+<footer><h2 id="fn"></h2><div id="contact"></div></footer>
 <script>
-const U={ar:["الإعلانات","عن الثانوية","الشعب الدراسية","تاوقريت، ولاية الشلف","تعذّر تحميل المحتوى"],fr:["Annonces","Le lycée","Filières","Taougrite, wilaya de Chlef","Contenu indisponible"],en:["Announcements","About","Streams","Taougrite, Chlef","Content unavailable"]};
+const U={ar:["الإعلانات","عن الثانوية","الشعب الدراسية","تاوقريت، ولاية الشلف","آخر الإعلانات","تعذّر تحميل المحتوى"],fr:["Annonces","Le lycée","Filières","Taougrite, wilaya de Chlef","Voir les annonces","Contenu indisponible"],en:["Announcements","About","Streams","Taougrite, Chlef","See announcements","Content unavailable"]};
 let L="ar",D;
 const $=i=>document.getElementById(i);
-const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text||"";return e};
+const el=(t,x)=>{const e=document.createElement(t);e.textContent=x||"";return e};
 const tr=o=>o[L]||o.ar||"";
 function render(){
-document.documentElement.lang=L;document.documentElement.dir=L=="ar"?"rtl":"ltr";
-const u=U[L];$("hn").textContent=u[0];$("ha").textContent=u[1];$("hb").textContent=u[2];$("place").textContent=u[3];
-if(!D){return}
-$("name").textContent=document.title=tr(D.name);
+const u=U[L];document.documentElement.lang=L;document.documentElement.dir=L=="ar"?"rtl":"ltr";
+[0,1,2].forEach(i=>$("h"+i).textContent=$("l"+i).textContent=u[i]);
+$("place").textContent=u[3];$("go").textContent=u[4];
+document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==L));
+if(!D)return;
+$("name").textContent=$("fn").textContent=document.title=tr(D.name);
 $("about").textContent=tr(D.about);
-$("branches").textContent=tr(D.branches);$("bs").hidden=!tr(D.branches);
-$("news").replaceChildren(...D.news.map(n=>{const a=document.createElement("article");a.append(el("small",n.date),el("p",n[L]||n.ar));return a}));
+$("branches").textContent=tr(D.branches);$("b").hidden=$("l2").hidden=!tr(D.branches);
+$("news").replaceChildren(...D.news.map(n=>{const a=el("article");a.append(el("time",n.date),el("p",n[L]||n.ar));return a}));
 $("contact").textContent=[D.phone,D.email].filter(Boolean).join(" | ")||u[3];
 }
 document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{L=b.dataset.l;render()});
-fetch("content.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{D=d;render()}).catch(()=>{$("news").textContent=U[L][4]});
 render();
+fetch("content.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{D=d;render()}).catch(()=>$("news").textContent=U[L][5]);
 </script>
 </body>
 </html>

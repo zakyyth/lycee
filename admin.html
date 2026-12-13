@@ -5,78 +5,107 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
-body{font-family:Tahoma,sans-serif;max-width:640px;margin:auto;padding:16px;line-height:1.7}
-input,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:8px;margin:4px 0}
-textarea{min-height:80px}button{cursor:pointer;background:#14315c;color:#fff;border:0;border-radius:6px}
-input[type=checkbox]{width:auto}.item{border:1px solid #999;border-radius:6px;padding:8px;margin:8px 0}
-#msg{position:sticky;bottom:0;background:#e0a526;color:#000;padding:8px}#msg:empty{display:none}
+:root{--bg:#f4f8f7;--card:#fff;--ink:#102c2e;--deep:#0b4a4c;--sun:#f2b134;--line:#c5d9d6}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#081b1c;--card:#0f2a2c;--ink:#e6f4f1;--line:#2a5557}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,sans-serif;line-height:1.7}
+header{background:var(--deep);color:#fff;padding:14px 6%;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;border-bottom:5px solid var(--sun)}
+header a{color:#fff;margin-inline-end:12px}
+h1,h2{font-family:'Reem Kufi',Tajawal,sans-serif;margin:0}
+main{max-width:680px;margin:auto;padding:20px 16px 110px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+input,textarea,button{font:inherit}
+input:not([type=checkbox]),textarea{width:100%;padding:10px;margin:4px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:90px}
+button{cursor:pointer;padding:6px 18px;border-radius:24px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.main{background:var(--sun);border-color:var(--sun);color:#102c2e;font-weight:700}
+[aria-pressed=true]{background:var(--deep);color:#fff}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+#bar{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);padding:12px;text-align:center}
+#msg{margin-inline-start:12px}p{white-space:pre-line}
 </style>
 </head>
 <body>
-<h1>لوحة التحكم</h1>
-<div id="login">
-<p>ألصق رمز الدخول (Token) من GitHub:</p>
-<input id="token" type="password" dir="ltr">
-<label><input id="keep" type="checkbox"> تذكّرني على هذا الجهاز (جهازي الشخصي فقط)</label>
-<button id="enter">دخول</button>
+<header><h1>لوحة التحكم</h1><div><a href="./" target="_blank">عرض الموقع</a><button id="out" hidden>خروج</button></div></header>
+<main>
+<div id="login" class="box">
+<h2>تسجيل الدخول</h2>
+<input id="token" type="password" dir="ltr" placeholder="Token">
+<label><input id="keep" type="checkbox"> تذكّرني (على جهازي الشخصي فقط)</label><br>
+<button id="enter" class="main">دخول</button>
 </div>
 <div id="panel" hidden>
-<h2>إعلان جديد</h2>
+<div class="tabs"><button id="t1" aria-pressed="true">الإعلانات (<span id="count">0</span>)</button><button id="t2" aria-pressed="false">معلومات الثانوية</button></div>
+<div id="p1">
+<div class="box"><h2 id="ft">إعلان جديد</h2>
 <textarea id="ar" placeholder="نص الإعلان بالعربية"></textarea>
 <textarea id="fr" placeholder="Français (اختياري)" dir="ltr"></textarea>
 <textarea id="en" placeholder="English (optional)" dir="ltr"></textarea>
-<button id="add">إضافة الإعلان</button>
+<button id="add" class="main">إضافة</button> <button id="cancel" hidden>إلغاء التعديل</button></div>
 <div id="list"></div>
-<h2>معلومات الثانوية</h2>
-<div id="fields"></div>
-<button id="save">حفظ ونشر كل التغييرات</button>
 </div>
-<div id="msg" role="status"></div>
+<div id="p2" class="box" hidden></div>
+</div>
+</main>
+<div id="bar" hidden><button id="save" class="main">حفظ ونشر</button><span id="msg" role="status"></span></div>
 <script>
 const $=i=>document.getElementById(i);
 const owner=location.hostname.split(".")[0];
 const first=location.pathname.split("/")[1];
 const repo=first&&!first.endsWith(".html")?first:location.hostname;
 const API="https://api.github.com/repos/"+owner+"/"+repo+"/contents/content.json";
-let D,sha,token="";
+let D,sha,token="",edit=null,dirty=false;
 try{token=localStorage.getItem("lycee_token")||""}catch(e){}
-$("token").value=token;
-const say=t=>$("msg").textContent=t;
+$("token").value=token;$("keep").checked=!!token;
+const say=t=>{$("msg").textContent=t};
+const change=()=>{dirty=true;say("لديك تغييرات غير محفوظة")};
 const head=()=>({Authorization:"Bearer "+token,Accept:"application/vnd.github+json"});
+const btn=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;return b};
+function reset(){edit=null;$("ar").value=$("fr").value=$("en").value="";$("ft").textContent="إعلان جديد";$("add").textContent="إضافة";$("cancel").hidden=true}
 function list(){
-$("list").replaceChildren(...D.news.map((n,i)=>{const d=document.createElement("div");d.className="item";d.textContent=n.date+" — "+n.ar;
-const b=document.createElement("button");b.textContent="حذف";b.onclick=()=>{D.news.splice(i,1);list();say("حُذف. اضغط حفظ ونشر.")};d.append(b);return d}));
+$("count").textContent=D.news.length;
+$("list").replaceChildren(...D.news.map(n=>{const d=document.createElement("div");d.className="box";
+const s=document.createElement("small");s.textContent=n.date;const p=document.createElement("p");p.textContent=n.ar;
+d.append(s,p,btn("تعديل",()=>{edit=n;["ar","fr","en"].forEach(l=>$(l).value=n[l]||"");$("ft").textContent="تعديل الإعلان";$("add").textContent="تأكيد التعديل";$("cancel").hidden=false;scrollTo(0,0)})," ",
+btn("حذف",e=>{const b=e.target;if(b.textContent=="حذف"){b.textContent="اضغط للتأكيد";return}D.news.splice(D.news.indexOf(n),1);if(edit==n)reset();list();change()}));return d}));
 }
-const F=[["about","ar","النبذة بالعربية"],["about","fr","النبذة بالفرنسية"],["about","en","النبذة بالإنجليزية"],["branches","ar","الشعب بالعربية"],["branches","fr","الشعب بالفرنسية"],["branches","en","الشعب بالإنجليزية"],["name","fr","الاسم بالفرنسية"],["name","en","الاسم بالإنجليزية"],["phone",null,"الهاتف"],["email",null,"البريد الإلكتروني"]];
+const F=[["about","ar","النبذة بالعربية"],["about","fr","النبذة بالفرنسية"],["about","en","النبذة بالإنجليزية"],["branches","ar","الشعب بالعربية"],["branches","fr","الشعب بالفرنسية"],["branches","en","الشعب بالإنجليزية"],["name","ar","الاسم بالعربية"],["name","fr","الاسم بالفرنسية"],["name","en","الاسم بالإنجليزية"],["phone",null,"الهاتف"],["email",null,"البريد الإلكتروني"]];
+function tab(n){[1,2].forEach(i=>{$("p"+i).hidden=i!=n;$("t"+i).setAttribute("aria-pressed",i==n)})}
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);
+$("cancel").onclick=reset;
 $("enter").onclick=async()=>{
-token=$("token").value.trim();say("جارٍ الدخول...");
+token=$("token").value.trim();$("bar").hidden=false;say("جارٍ الدخول...");
 try{
 const r=await fetch(API,{headers:head(),cache:"no-store"});
 if(!r.ok)throw r.status;
 const j=await r.json();sha=j.sha;
 D=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,"")),c=>c.charCodeAt(0))));
-try{$("keep").checked||localStorage.getItem("lycee_token")?localStorage.setItem("lycee_token",token):0}catch(e){}
-$("fields").replaceChildren(...F.map(([k,l,label])=>{const w=document.createElement("label");w.textContent=label;const t=document.createElement(k=="about"||k=="branches"?"textarea":"input");t.value=l?D[k][l]:D[k];t.oninput=()=>{l?D[k][l]=t.value:D[k]=t.value};w.append(t);return w}));
-list();$("login").hidden=true;$("panel").hidden=false;say("");
-}catch(e){say("تعذّر الدخول. تأكد من الرمز وصلاحياته ومن فتح الصفحة من رابط موقعك. "+e)}
+try{$("keep").checked?localStorage.setItem("lycee_token",token):localStorage.removeItem("lycee_token")}catch(e){}
+$("p2").replaceChildren(...F.map(([k,l,label])=>{const w=document.createElement("label");w.textContent=label;const t=document.createElement(k=="about"||k=="branches"?"textarea":"input");t.value=l?D[k][l]:D[k];t.oninput=()=>{l?D[k][l]=t.value:D[k]=t.value;change()};w.append(t);return w}));
+list();$("login").hidden=true;$("panel").hidden=false;$("out").hidden=false;say("");
+}catch(e){say("تعذّر الدخول، تأكد من الرمز وصلاحياته ("+e+")")}
 };
 $("add").onclick=()=>{
-if(!$("ar").value.trim())return say("اكتب نص الإعلان بالعربية أولاً.");
-D.news.unshift({date:new Date().toLocaleDateString("en-CA"),ar:$("ar").value.trim(),fr:$("fr").value.trim(),en:$("en").value.trim()});
-$("ar").value=$("fr").value=$("en").value="";list();say("أُضيف. اضغط حفظ ونشر.");
+const v={ar:$("ar").value.trim(),fr:$("fr").value.trim(),en:$("en").value.trim()};
+if(!v.ar)return say("اكتب النص بالعربية أولاً");
+edit?Object.assign(edit,v):D.news.unshift({date:new Date().toLocaleDateString("en-CA"),...v});
+reset();list();change();
 };
 $("save").onclick=async()=>{
+if(!D)return;
 say("جارٍ الحفظ...");$("save").disabled=true;
 try{
-const bytes=new TextEncoder().encode(JSON.stringify(D,null,1));
-const content=btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(""));
+const content=btoa(Array.from(new TextEncoder().encode(JSON.stringify(D,null,1)),b=>String.fromCharCode(b)).join(""));
 const r=await fetch(API,{method:"PUT",headers:head(),body:JSON.stringify({message:"update content",content,sha})});
 if(!r.ok)throw r.status;
-sha=(await r.json()).content.sha;say("تم الحفظ. يظهر التغيير في الموقع بعد دقيقة أو دقيقتين.");
-}catch(e){say("لم يتم الحفظ ("+e+"). تحقق من صلاحية الرمز أو أعد تحميل الصفحة.")}
+sha=(await r.json()).content.sha;dirty=false;say("تم الحفظ ✓ يظهر بعد دقيقة أو دقيقتين");
+}catch(e){say("لم يتم الحفظ ("+e+")")}
 $("save").disabled=false;
 };
+$("out").onclick=()=>{try{localStorage.removeItem("lycee_token")}catch(e){}location.reload()};
+onbeforeunload=e=>{if(dirty)e.preventDefault()};
 </script>
 </body>
 </html>
