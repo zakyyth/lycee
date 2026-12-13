@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة التحكم</title>
+<style>
+body{font-family:Tahoma,sans-serif;max-width:640px;margin:auto;padding:16px;line-height:1.7}
+input,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:8px;margin:4px 0}
+textarea{min-height:80px}button{cursor:pointer;background:#14315c;color:#fff;border:0;border-radius:6px}
+input[type=checkbox]{width:auto}.item{border:1px solid #999;border-radius:6px;padding:8px;margin:8px 0}
+#msg{position:sticky;bottom:0;background:#e0a526;color:#000;padding:8px}#msg:empty{display:none}
+</style>
+</head>
+<body>
+<h1>لوحة التحكم</h1>
+<div id="login">
+<p>ألصق رمز الدخول (Token) من GitHub:</p>
+<input id="token" type="password" dir="ltr">
+<label><input id="keep" type="checkbox"> تذكّرني على هذا الجهاز (جهازي الشخصي فقط)</label>
+<button id="enter">دخول</button>
+</div>
+<div id="panel" hidden>
+<h2>إعلان جديد</h2>
+<textarea id="ar" placeholder="نص الإعلان بالعربية"></textarea>
+<textarea id="fr" placeholder="Français (اختياري)" dir="ltr"></textarea>
+<textarea id="en" placeholder="English (optional)" dir="ltr"></textarea>
+<button id="add">إضافة الإعلان</button>
+<div id="list"></div>
+<h2>معلومات الثانوية</h2>
+<div id="fields"></div>
+<button id="save">حفظ ونشر كل التغييرات</button>
+</div>
+<div id="msg" role="status"></div>
+<script>
+const $=i=>document.getElementById(i);
+const owner=location.hostname.split(".")[0];
+const first=location.pathname.split("/")[1];
+const repo=first&&!first.endsWith(".html")?first:location.hostname;
+const API="https://api.github.com/repos/"+owner+"/"+repo+"/contents/content.json";
+let D,sha,token="";
+try{token=localStorage.getItem("lycee_token")||""}catch(e){}
+$("token").value=token;
+const say=t=>$("msg").textContent=t;
+const head=()=>({Authorization:"Bearer "+token,Accept:"application/vnd.github+json"});
+function list(){
+$("list").replaceChildren(...D.news.map((n,i)=>{const d=document.createElement("div");d.className="item";d.textContent=n.date+" — "+n.ar;
+const b=document.createElement("button");b.textContent="حذف";b.onclick=()=>{D.news.splice(i,1);list();say("حُذف. اضغط حفظ ونشر.")};d.append(b);return d}));
+}
+const F=[["about","ar","النبذة بالعربية"],["about","fr","النبذة بالفرنسية"],["about","en","النبذة بالإنجليزية"],["branches","ar","الشعب بالعربية"],["branches","fr","الشعب بالفرنسية"],["branches","en","الشعب بالإنجليزية"],["name","fr","الاسم بالفرنسية"],["name","en","الاسم بالإنجليزية"],["phone",null,"الهاتف"],["email",null,"البريد الإلكتروني"]];
+$("enter").onclick=async()=>{
+token=$("token").value.trim();say("جارٍ الدخول...");
+try{
+const r=await fetch(API,{headers:head(),cache:"no-store"});
+if(!r.ok)throw r.status;
+const j=await r.json();sha=j.sha;
+D=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,"")),c=>c.charCodeAt(0))));
+try{$("keep").checked||localStorage.getItem("lycee_token")?localStorage.setItem("lycee_token",token):0}catch(e){}
+$("fields").replaceChildren(...F.map(([k,l,label])=>{const w=document.createElement("label");w.textContent=label;const t=document.createElement(k=="about"||k=="branches"?"textarea":"input");t.value=l?D[k][l]:D[k];t.oninput=()=>{l?D[k][l]=t.value:D[k]=t.value};w.append(t);return w}));
+list();$("login").hidden=true;$("panel").hidden=false;say("");
+}catch(e){say("تعذّر الدخول. تأكد من الرمز وصلاحياته ومن فتح الصفحة من رابط موقعك. "+e)}
+};
+$("add").onclick=()=>{
+if(!$("ar").value.trim())return say("اكتب نص الإعلان بالعربية أولاً.");
+D.news.unshift({date:new Date().toLocaleDateString("en-CA"),ar:$("ar").value.trim(),fr:$("fr").value.trim(),en:$("en").value.trim()});
+$("ar").value=$("fr").value=$("en").value="";list();say("أُضيف. اضغط حفظ ونشر.");
+};
+$("save").onclick=async()=>{
+say("جارٍ الحفظ...");$("save").disabled=true;
+try{
+const bytes=new TextEncoder().encode(JSON.stringify(D,null,1));
+const content=btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(""));
+const r=await fetch(API,{method:"PUT",headers:head(),body:JSON.stringify({message:"update content",content,sha})});
+if(!r.ok)throw r.status;
+sha=(await r.json()).content.sha;say("تم الحفظ. يظهر التغيير في الموقع بعد دقيقة أو دقيقتين.");
+}catch(e){say("لم يتم الحفظ ("+e+"). تحقق من صلاحية الرمز أو أعد تحميل الصفحة.")}
+$("save").disabled=false;
+};
+</script>
+</body>
+</html>

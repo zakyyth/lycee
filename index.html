@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ثانوية لعنقري عائشة</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f9fc;--card:#fff;--ink:#14233d;--navy:#14315c;--gold:#e0a526}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1626;--card:#16233a;--ink:#e8eefb}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,sans-serif;line-height:1.8}
+header{background:var(--navy);color:#fff;text-align:center;padding:16px 6% 40px;border-bottom:8px solid var(--gold)}
+h1{font-size:clamp(1.9rem,7vw,3.2rem);margin:8px 0}
+button{font:inherit;padding:2px 14px;border-radius:6px;border:1px solid var(--gold);background:none;color:#fff;cursor:pointer}
+main{max-width:760px;margin:auto;padding:16px 5%}
+article{background:var(--card);border-inline-start:5px solid var(--gold);padding:8px 16px;margin:12px 0;border-radius:6px}
+p{white-space:pre-line}small{opacity:.7}
+footer{text-align:center;padding:24px;background:var(--navy);color:#fff}
+</style>
+</head>
+<body>
+<header>
+<nav><button data-l="ar">ع</button> <button data-l="fr">FR</button> <button data-l="en">EN</button></nav>
+<svg width="90" height="90" viewBox="0 0 100 100" role="img" aria-label="logo"><circle cx="50" cy="34" r="14" fill="#e0a526"/><path d="M10 52q22-10 40 6q18-16 40-6v32q-22-8-40 6q-18-14-40-6z" fill="#fff"/><path d="M50 58v32" stroke="#14315c" stroke-width="3"/></svg>
+<h1 id="name">ثانوية لعنقري عائشة</h1>
+<div id="place"></div>
+</header>
+<main>
+<section><h2 id="hn"></h2><div id="news"></div></section>
+<section><h2 id="ha"></h2><p id="about"></p></section>
+<section id="bs"><h2 id="hb"></h2><p id="branches"></p></section>
+</main>
+<footer><div id="contact"></div></footer>
+<script>
+const U={ar:["الإعلانات","عن الثانوية","الشعب الدراسية","تاوقريت، ولاية الشلف","تعذّر تحميل المحتوى"],fr:["Annonces","Le lycée","Filières","Taougrite, wilaya de Chlef","Contenu indisponible"],en:["Announcements","About","Streams","Taougrite, Chlef","Content unavailable"]};
+let L="ar",D;
+const $=i=>document.getElementById(i);
+const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text||"";return e};
+const tr=o=>o[L]||o.ar||"";
+function render(){
+document.documentElement.lang=L;document.documentElement.dir=L=="ar"?"rtl":"ltr";
+const u=U[L];$("hn").textContent=u[0];$("ha").textContent=u[1];$("hb").textContent=u[2];$("place").textContent=u[3];
+if(!D){return}
+$("name").textContent=document.title=tr(D.name);
+$("about").textContent=tr(D.about);
+$("branches").textContent=tr(D.branches);$("bs").hidden=!tr(D.branches);
+$("news").replaceChildren(...D.news.map(n=>{const a=document.createElement("article");a.append(el("small",n.date),el("p",n[L]||n.ar));return a}));
+$("contact").textContent=[D.phone,D.email].filter(Boolean).join(" | ")||u[3];
+}
+document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{L=b.dataset.l;render()});
+fetch("content.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{D=d;render()}).catch(()=>{$("news").textContent=U[L][4]});
+render();
+</script>
+</body>
+</html>
