@@ -17,6 +17,8 @@
  "phone": "",
  "email": "",
  "news": [],
- "photos": [],
+ "photos": [
+  "images/1797264185847.jpg"
+ ],
  "bac": "2027-06-06"
 }
