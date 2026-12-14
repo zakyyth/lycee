@@ -16,26 +16,7 @@
  },
  "phone": "",
  "email": "",
- "news": [
-  {
-   "id": "n1797192117510",
-   "date": "2026-12-13",
-   "cat": "urgent",
-   "ar": "غدا لا توجد دراسة بالنسبة للقسم 3لغات اجنبية",
-   "fr": "",
-   "en": "",
-   "img": "images/1797192114306.jpg"
-  },
-  {
-   "date": "2026-12-13",
-   "ar": "مرحباً بكم في الموقع الجديد للثانوية",
-   "fr": "Bienvenue sur le nouveau site du lycée",
-   "en": "Welcome to the school’s new website",
-   "id": "o1"
-  }
- ],
- "photos": [
-  "images/1797192127241.jpg"
- ],
+ "news": [],
+ "photos": [],
  "bac": "2027-06-06"
 }
