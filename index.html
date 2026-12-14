@@ -38,6 +38,14 @@ footer{padding:24px;text-align:center;background:var(--deep);color:#fff}
 #cd{display:flex;gap:10px;direction:ltr;justify-content:center;margin:12px 0}#cd div{min-width:72px;padding:10px 6px;border-radius:16px;background:#ffffff1f;border:1px solid #ffffff44;backdrop-filter:blur(8px)}#cd b{display:block;font-size:2.2rem;color:var(--sun);font-variant-numeric:tabular-nums}
 @media(max-width:400px){#cd div{min-width:62px}#cd b{font-size:1.6rem}}
 .field{display:block;width:100%;font:inherit;padding:10px;margin-bottom:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}iframe{width:100%;height:300px;border:0;border-radius:16px}
+.bacbox{width:100%;max-width:760px;margin:8px 0 18px;padding:20px 14px;border-radius:26px;background:#0d1f19ee;border:1px solid #2c5446}
+.bacbox h2{color:#d5f3e6}.bacbox small{color:#9fc4b6}
+#cd{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;direction:inherit;margin:14px 0}
+#cd div,#cd .box{min-width:0;padding:12px 4px;background:#16291f;border:1px solid #2c5446;border-radius:18px;backdrop-filter:none}
+#cd .ring{width:min(100%,112px);aspect-ratio:1;margin:auto;padding:9px;border:0;border-radius:50%;background:conic-gradient(var(--c) var(--v),#33413b 0)}
+#cd .in{width:100%;height:100%;padding:0;border:0;border-radius:50%;background:#16291f;display:flex;flex-direction:column;justify-content:center;line-height:1.2}
+#cd b{color:#fff;font-size:clamp(1.2rem,5vw,2rem)}#cd small{font-size:.8rem}
+@media(max-width:520px){#cd{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -62,7 +70,8 @@ const open=new Set;
 function post(n,i){const u=U[L],id=String(nid(n,i)),t=String(n[L]||n.ar),long=t.length>220&&!open.has(id),P=n.imgs||(n.img?[n.img]:[]);
 return `<article class="post ${n.cat=="urgent"?"urgent":""}"><div class="who"><span class="av">ع</span><div><b>${tr(D.name)}</b><br><a href="#news/${esc(id)}"><small>${esc(n.date)}</small></a> ${u.cats[n.cat]?`<span class="tag">${u.cats[n.cat]}</span>`:""}</div></div><p>${esc(long?t.slice(0,220)+"…":t)}</p>${long?`<button class="chip" data-more="${esc(id)}">${u.see}</button>`:""}<div class="pics">${P.map(p=>`<img src="${esc(p)}" alt="" loading="lazy">`).join("")}</div><div class="act"><button data-like="${esc(id)}" class="${likes.includes(id)?"liked":""}">♥ ${u.like}</button><button data-share="${esc(id)}">↗ ${u.share}</button></div></article>`}
 function tick(){const e=$("cd");if(!e||!D)return;const s=Math.max(0,Math.floor((new Date((D.bac||"2027-06-06")+"T08:00:00+01:00")-Date.now())/1000));
-e.innerHTML=[s/86400,s/3600%24,s/60%60,s%60].map((v,i)=>`<div><b>${String(Math.floor(v)).padStart(2,"0")}</b>${U[L].t[i]}</div>`).join("")}
+const C=["#f2c230","#35a9d6","#79c242","#4cc4ac"],M=[365,24,60,60];
+e.innerHTML=[s/86400,s/3600%24,s/60%60,s%60].map((v,i)=>{const n=Math.floor(v);return `<div class="box"><div class="ring" style="--c:${C[i]};--v:${Math.min(100,n/M[i]*100)}%"><div class="in"><b>${String(n).padStart(2,"0")}</b><small>${U[L].t[i]}</small></div></div></div>`}).join("")}
 function render(){
 const u=U[L],[page,id]=location.hash.slice(1).split("/"),p=page||"home";
 document.documentElement.lang=L;document.documentElement.dir=L=="ar"?"rtl":"ltr";
@@ -75,8 +84,8 @@ const feed=a=>`<div class="feed">${a.map(c=>post(c.n,c.i)).join("")||u.none}</di
 if(p=="news"){const a=id?all.filter(c=>String(nid(c.n,c.i))==id):all.filter(c=>!filter||c.n.cat==filter);if(id)open.add(id);
 h=`<main><div class="feed">${id?`<a class="more" href="#news">${u.back}</a>`:["",...Object.keys(u.cats)].map(k=>`<button class="chip ${filter==k?"on":""}" data-c="${k}">${k?u.cats[k]:u.all}</button>`).join("")}</div>${feed(a)}</main>`}
 else if(p=="about"){h=`<header class="hero" id="hero"><h1>${u.about}</h1><p>${u.place}</p></header><main><div class="post"><p>${tr(D.about)}</p><p>${tr(D.branches)}</p></div><div class="pics">${(D.photos||[]).map(x=>`<img src="${esc(x)}" alt="">`).join("")}</div></main>`}
-else if(p=="contact"){h=`<main><h2>${u.contact}</h2><div class="grid">${[["📍 "+u.addr,D.address||u.place],["📞 "+u.phone,D.phone],["✉️ "+u.email,D.email]].map(([a,b])=>`<div class="card"><div><h3>${a}</h3>${esc(b)||u.soon}</div></div>`).join("")}</div><div class="grid"><div class="post">${D.email||D.wa?`<input class="field" id="cn" placeholder="${u.name}"><textarea class="field" id="cm" rows="5" placeholder="${u.msg}"></textarea><button class="chip on" id="send">${u.send}</button>`:u.noc}</div><iframe title="map" loading="lazy" src="https://maps.google.com/maps?q=${encodeURIComponent("Taougrite Chlef lycée")}&output=embed"></iframe></div></main>`}
-else h=`<header class="hero" id="hero"><h1>${tr(D.name)}</h1><p>${u.bac}</p><div id="cd"></div><a class="go" href="#news">${u.news}</a></header><main><div class="feed"><h2>${u.news}</h2></div>${feed(all.slice(0,3))}</main>`;
+else if(p=="contact"){h=`<main><h2>${u.contact}</h2><div class="grid">${[["📍 "+u.addr,D.address||u.place],["📞 "+u.phone,D.phone],["✉️ "+u.email,D.email]].map(([a,b])=>`<div class="card"><div><h3>${a}</h3>${esc(b)||u.soon}</div></div>`).join("")}</div><div class="grid"><div class="post">${D.email||D.wa?`<input class="field" id="cn" placeholder="${u.name}"><textarea class="field" id="cm" rows="5" placeholder="${u.msg}"></textarea><button class="chip on" id="send">${u.send}</button>`:u.noc}</div><iframe title="map" loading="lazy" src="https://maps.google.com/maps?q=36.253997,0.921769&z=16&output=embed"></iframe></div><a class="go" target="_blank" rel="noopener" href="https://maps.app.goo.gl/mi2qw6Hvrf9DHEyg8">📍 ${tr(D.name)}</a></main>`}
+else h=`<header class="hero" id="hero"><h1>${tr(D.name)}</h1><div class="bacbox"><h2>⏳ ${u.bac}</h2><div id="cd"></div><small>📅 ${esc((D.bac||"2027-06-06").split("-").reverse().join("/"))}</small></div><a class="go" href="#news">${u.news}</a></header><main><div class="feed"><h2>${u.news}</h2></div>${feed(all.slice(0,3))}</main>`;
 $("view").innerHTML=h;show();tick();
 const each=(a,f)=>document.querySelectorAll("["+a+"]").forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
 each("data-c",v=>{filter=v;render()});
