@@ -28,13 +28,13 @@ img{width:100px;height:70px;object-fit:cover;border-radius:8px;margin:4px}
 <button id="enter">دخول</button>
 </div>
 <div id="panel" hidden>
-<div class="box"><h2 id="ft">إعلان جديد</h2>
+<div class="box"><h2 id="ft">منشور جديد</h2>
 <select id="cat"><option value="study">دراسة واختبارات</option><option value="events">أنشطة وتظاهرات</option><option value="parents">للأولياء</option><option value="urgent">عاجل</option></select>
 <textarea id="ar" placeholder="السطر الأول هو العنوان، ثم التفاصيل"></textarea>
 <textarea id="fr" placeholder="Français (اختياري)" dir="ltr"></textarea>
 <textarea id="en" placeholder="English (optional)" dir="ltr"></textarea>
-<label>صورة (اختيارية)<input id="pic" type="file" accept="image/*"></label>
-<button id="add">تأكيد الإعلان</button></div>
+<label>صور المنشور (حتى 4)<input id="pic" type="file" multiple accept="image/*"></label>
+<button id="add">تأكيد المنشور</button></div>
 <div id="list"></div>
 <div class="box"><h2>صور الواجهة المتحركة</h2><input id="slides" type="file" accept="image/*" multiple><div id="photos"></div></div>
 <div class="box" id="info"><h2>معلومات الثانوية</h2></div>
@@ -63,13 +63,13 @@ return path}
 const el=(t,x)=>{const e=document.createElement(t);e.textContent=x||"";return e};
 const btn=(t,f)=>{const b=el("button",t);b.onclick=()=>f(b);return b};
 const sure=f=>b=>{if(b.textContent=="حذف"){b.textContent="اضغط للتأكيد";return}f();change();list()};
-function reset(){edit=null;["ar","fr","en","pic"].forEach(i=>$(i).value="");$("ft").textContent="إعلان جديد"}
+function reset(){edit=null;["ar","fr","en","pic"].forEach(i=>$(i).value="");$("ft").textContent="منشور جديد"}
 function list(){
 $("list").replaceChildren(...D.news.map(n=>{const d=el("div");d.className="box";
-d.append(el("p",n.date+" — "+n.ar.split("\n")[0]),btn("تعديل",()=>{edit=n;["ar","fr","en"].forEach(l=>$(l).value=n[l]||"");$("cat").value=n.cat||"study";$("ft").textContent="تعديل الإعلان";scrollTo(0,0)}),btn("حذف",sure(()=>{D.news.splice(D.news.indexOf(n),1);if(edit==n)reset()})));return d}));
+d.append(el("p",n.date+" — "+n.ar.split("\n")[0]),btn("تعديل",()=>{edit=n;["ar","fr","en"].forEach(l=>$(l).value=n[l]||"");$("cat").value=n.cat||"study";$("ft").textContent="تعديل المنشور";scrollTo(0,0)}),btn("حذف",sure(()=>{D.news.splice(D.news.indexOf(n),1);if(edit==n)reset()})));return d}));
 $("photos").replaceChildren(...D.photos.map((p,i)=>{const d=el("div"),m=el("img");m.src=p;m.alt="";d.append(m,btn("حذف",sure(()=>D.photos.splice(i,1))));return d}));
 }
-const F=[["about","ar","النبذة بالعربية"],["about","fr","النبذة بالفرنسية"],["about","en","النبذة بالإنجليزية"],["branches","ar","الشعب بالعربية"],["name","fr","الاسم بالفرنسية"],["phone",0,"الهاتف"],["email",0,"البريد"],["bac",0,"تاريخ البكالوريا"]];
+const F=[["about","ar","النبذة بالعربية"],["about","fr","النبذة بالفرنسية"],["about","en","النبذة بالإنجليزية"],["branches","ar","الشعب بالعربية"],["name","fr","الاسم بالفرنسية"],["phone",0,"الهاتف"],["email",0,"البريد"],["address",0,"العنوان"],["wa",0,"رقم واتساب (مثال 213...)"],["bac",0,"تاريخ البكالوريا"]];
 $("enter").onclick=async()=>{
 token=$("token").value.trim();say("جارٍ الدخول...");
 try{
@@ -84,11 +84,11 @@ list();$("login").hidden=true;$("panel").hidden=$("save").hidden=false;say("");
 };
 $("add").onclick=async()=>{
 if(busy)return;
-const v={cat:$("cat").value,ar:$("ar").value.trim(),fr:$("fr").value.trim(),en:$("en").value.trim()},f=$("pic").files[0];
+const v={cat:$("cat").value,ar:$("ar").value.trim(),fr:$("fr").value.trim(),en:$("en").value.trim()},fs=[...$("pic").files].slice(0,4);
 if(!v.ar)return say("اكتب النص بالعربية أولاً");
 busy=true;
 try{
-if(f){say("جارٍ رفع الصورة...");v.img=await upload(f)}
+if(fs.length){say("جارٍ رفع الصور...");v.imgs=[];for(const f of fs)v.imgs.push(await upload(f));v.img=""}
 edit?Object.assign(edit,v):D.news.unshift({id:"n"+Date.now(),date:new Date().toLocaleDateString("en-CA"),...v});
 reset();list();change();
 }catch(e){say("تعذّر رفع الصورة ("+e+")")}

@@ -31,6 +31,13 @@ main{max-width:980px;margin:auto;padding:32px 5%;min-height:50vh}
 .chip{color:var(--ink);border-color:var(--line);margin:0 0 16px 6px}
 .full img{max-width:100%;border-radius:16px}.full p{white-space:pre-line}
 footer{padding:24px;text-align:center;background:var(--deep);color:#fff}
+.feed{max-width:600px;margin:auto}.post{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:18px;box-shadow:0 6px 20px #0001}
+.post.urgent{border:2px solid #e5533d}.who{display:flex;gap:10px;align-items:center}.av{width:46px;height:46px;border-radius:50%;background:var(--deep);color:var(--sun);display:grid;place-items:center;font:700 22px 'Reem Kufi'}
+.post p{white-space:pre-line}.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:4px}.pics img{width:100%;height:100%;max-height:360px;object-fit:cover;border-radius:10px}
+.act{display:flex;gap:8px;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.act button{flex:1;font:inherit;background:none;border:0;color:var(--ink);cursor:pointer}.act .liked{color:#e5533d;font-weight:700}
+#cd{display:flex;gap:10px;direction:ltr;justify-content:center;margin:12px 0}#cd div{min-width:72px;padding:10px 6px;border-radius:16px;background:#ffffff1f;border:1px solid #ffffff44;backdrop-filter:blur(8px)}#cd b{display:block;font-size:2.2rem;color:var(--sun);font-variant-numeric:tabular-nums}
+@media(max-width:400px){#cd div{min-width:62px}#cd b{font-size:1.6rem}}
+.field{display:block;width:100%;font:inherit;padding:10px;margin-bottom:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}iframe{width:100%;height:300px;border:0;border-radius:16px}
 </style>
 </head>
 <body>
@@ -47,22 +54,38 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const tr=o=>esc(o&&(o[L]||o.ar));
 const nid=(n,i)=>n.id||"o"+(D.news.length-i);
-function card(n,i){const u=U[L],t=n[L]||n.ar;return `<a class="card" href="#news/${esc(nid(n,i))}">${n.img?`<img src="${esc(n.img)}" alt="">`:""}<div>${u.cats[n.cat]?`<span class="tag">${u.cats[n.cat]}</span> `:""}<small>${esc(n.date)}</small><h3>${esc(t.split("\n")[0].slice(0,70))}</h3><span class="more">${u.more}</span></div></a>`}
+Object.assign(U.ar,{news:"المنشورات",like:"إعجاب",share:"مشاركة",see:"عرض المزيد",t:["يوم","ساعة","دقيقة","ثانية"],bac:"الوقت المتبقي للبكالوريا (تاريخ تقديري)",name:"الاسم",msg:"رسالتك",send:"إرسال",addr:"العنوان",noc:"ستتوفر المراسلة عند إضافة البريد أو واتساب",none:"لا توجد منشورات"});
+Object.assign(U.fr,{news:"Publications",like:"J’aime",share:"Partager",see:"Voir plus",t:["jours","heures","min","sec"],bac:"Temps restant avant le bac (date estimée)",name:"Nom",msg:"Votre message",send:"Envoyer",addr:"Adresse",noc:"Messagerie bientôt disponible",none:"Aucune publication"});
+Object.assign(U.en,{news:"Posts",like:"Like",share:"Share",see:"See more",t:["days","hours","min","sec"],bac:"Time left until the Bac (estimated date)",name:"Name",msg:"Your message",send:"Send",addr:"Address",noc:"Messaging coming soon",none:"No posts"});
+let likes=[];try{likes=JSON.parse(localStorage.getItem("likes"))||[]}catch(e){}
+const open=new Set;
+function post(n,i){const u=U[L],id=String(nid(n,i)),t=String(n[L]||n.ar),long=t.length>220&&!open.has(id),P=n.imgs||(n.img?[n.img]:[]);
+return `<article class="post ${n.cat=="urgent"?"urgent":""}"><div class="who"><span class="av">ع</span><div><b>${tr(D.name)}</b><br><a href="#news/${esc(id)}"><small>${esc(n.date)}</small></a> ${u.cats[n.cat]?`<span class="tag">${u.cats[n.cat]}</span>`:""}</div></div><p>${esc(long?t.slice(0,220)+"…":t)}</p>${long?`<button class="chip" data-more="${esc(id)}">${u.see}</button>`:""}<div class="pics">${P.map(p=>`<img src="${esc(p)}" alt="" loading="lazy">`).join("")}</div><div class="act"><button data-like="${esc(id)}" class="${likes.includes(id)?"liked":""}">♥ ${u.like}</button><button data-share="${esc(id)}">↗ ${u.share}</button></div></article>`}
+function tick(){const e=$("cd");if(!e||!D)return;const s=Math.max(0,Math.floor((new Date((D.bac||"2027-06-06")+"T08:00:00+01:00")-Date.now())/1000));
+e.innerHTML=[s/86400,s/3600%24,s/60%60,s%60].map((v,i)=>`<div><b>${String(Math.floor(v)).padStart(2,"0")}</b>${U[L].t[i]}</div>`).join("")}
 function render(){
 const u=U[L],[page,id]=location.hash.slice(1).split("/"),p=page||"home";
 document.documentElement.lang=L;document.documentElement.dir=L=="ar"?"rtl":"ltr";
-$("menu").innerHTML=["home","news","contact"].map(k=>`<a class="${p==k?"on":""}" href="#${k}">${u[k]}</a>`).join("");
+$("menu").innerHTML=["home","news","about","contact"].map(k=>`<a class="${p==k?"on":""}" href="#${k}">${u[k]}</a>`).join("");
 document.querySelectorAll("[data-l]").forEach(b=>b.className=b.dataset.l==L?"on":"");
 if(!D)return;
 document.title=D.name[L]||D.name.ar;$("foot").innerHTML=tr(D.name)+"<br>"+u.place;
-const cards=D.news.map((n,i)=>({n,i}));let h="";
-if(p=="news"&&id){const x=cards.find(c=>nid(c.n,c.i)==id);h=`<main class="full"><a class="more" href="#news">${u.back}</a>`+(x?`<p><small>${esc(x.n.date)}</small></p>${x.n.img?`<img src="${esc(x.n.img)}" alt="">`:""}<p>${tr(x.n)}</p>`:`<p>${u.none}</p>`)+"</main>"}
-else if(p=="news"){h=`<main><h2>${u.news}</h2>`+["",...Object.keys(u.cats)].map(k=>`<button class="chip ${filter==k?"on":""}" data-c="${k}">${k?u.cats[k]:u.all}</button>`).join("")+`<div class="grid">${cards.filter(c=>!filter||c.n.cat==filter).map(c=>card(c.n,c.i)).join("")||u.none}</div></main>`}
-else if(p=="contact"){h=`<main><h2>${u.contact}</h2><div class="grid">${[[u.phone,D.phone],[u.email,D.email]].map(([a,b])=>`<div class="card"><div><h3>${a}</h3>${esc(b)||u.soon}</div></div>`).join("")}</div><a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Lycée Taougrite Chlef")}">${u.map}</a></main>`}
-else{const d=Math.ceil((new Date(D.bac||"2027-06-06")-new Date())/864e5);h=`<header class="hero" id="hero"><h1>${tr(D.name)}</h1><p>${u.place}</p>${d>0?`<div><span class="count">${d}</span> ${u.days}</div>`:""}<a class="go" href="#news">${u.news}</a></header><main><h2>${u.news}</h2><div class="grid">${cards.slice(0,3).map(c=>card(c.n,c.i)).join("")}</div><h2>${u.about}</h2><p>${tr(D.about)}</p><p>${tr(D.branches)}</p></main>`}
-$("view").innerHTML=h;show();
-document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{filter=b.dataset.c;render()});
+const all=D.news.map((n,i)=>({n,i}));let h="";
+const feed=a=>`<div class="feed">${a.map(c=>post(c.n,c.i)).join("")||u.none}</div>`;
+if(p=="news"){const a=id?all.filter(c=>String(nid(c.n,c.i))==id):all.filter(c=>!filter||c.n.cat==filter);if(id)open.add(id);
+h=`<main><div class="feed">${id?`<a class="more" href="#news">${u.back}</a>`:["",...Object.keys(u.cats)].map(k=>`<button class="chip ${filter==k?"on":""}" data-c="${k}">${k?u.cats[k]:u.all}</button>`).join("")}</div>${feed(a)}</main>`}
+else if(p=="about"){h=`<header class="hero" id="hero"><h1>${u.about}</h1><p>${u.place}</p></header><main><div class="post"><p>${tr(D.about)}</p><p>${tr(D.branches)}</p></div><div class="pics">${(D.photos||[]).map(x=>`<img src="${esc(x)}" alt="">`).join("")}</div></main>`}
+else if(p=="contact"){h=`<main><h2>${u.contact}</h2><div class="grid">${[["📍 "+u.addr,D.address||u.place],["📞 "+u.phone,D.phone],["✉️ "+u.email,D.email]].map(([a,b])=>`<div class="card"><div><h3>${a}</h3>${esc(b)||u.soon}</div></div>`).join("")}</div><div class="grid"><div class="post">${D.email||D.wa?`<input class="field" id="cn" placeholder="${u.name}"><textarea class="field" id="cm" rows="5" placeholder="${u.msg}"></textarea><button class="chip on" id="send">${u.send}</button>`:u.noc}</div><iframe title="map" loading="lazy" src="https://maps.google.com/maps?q=${encodeURIComponent("Taougrite Chlef lycée")}&output=embed"></iframe></div></main>`}
+else h=`<header class="hero" id="hero"><h1>${tr(D.name)}</h1><p>${u.bac}</p><div id="cd"></div><a class="go" href="#news">${u.news}</a></header><main><div class="feed"><h2>${u.news}</h2></div>${feed(all.slice(0,3))}</main>`;
+$("view").innerHTML=h;show();tick();
+const each=(a,f)=>document.querySelectorAll("["+a+"]").forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
+each("data-c",v=>{filter=v;render()});
+each("data-more",v=>{open.add(v);render()});
+each("data-like",(v,b)=>{likes=likes.includes(v)?likes.filter(x=>x!=v):[...likes,v];b.classList.toggle("liked");try{localStorage.setItem("likes",JSON.stringify(likes))}catch(e){}});
+each("data-share",async(v,b)=>{const url=location.href.split("#")[0]+"#news/"+v;try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);b.textContent="✓"}}catch(e){}});
+if($("send"))$("send").onclick=()=>{const t=$("cn").value+"\n"+$("cm").value;if(!$("cm").value.trim())return;location.href=D.wa?"https://wa.me/"+D.wa.replace(/\D/g,"")+"?text="+encodeURIComponent(t):"mailto:"+D.email+"?body="+encodeURIComponent(t)};
 }
+setInterval(tick,1000);
 function show(){const e=$("hero"),P=D.photos||[];if(e&&P.length)e.style.backgroundImage=`linear-gradient(#062a2bbb,#062a2bbb),url("${encodeURI(P[slide%P.length])}")`}
 setInterval(()=>{slide++;if(D)show()},5000);
 document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{L=b.dataset.l;render()});
