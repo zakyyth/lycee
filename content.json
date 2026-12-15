@@ -18,6 +18,19 @@
  "email": "",
  "news": [
   {
+   "id": "n1797365659872",
+   "date": "2026-12-15",
+   "cat": "study",
+   "ar": "https://zakyyth.github.io/lycee",
+   "fr": "",
+   "en": "",
+   "imgs": [
+    "images/1797365656048.jpg",
+    "images/1797365657928.jpg"
+   ],
+   "img": ""
+  },
+  {
    "id": "n1797365519507",
    "date": "2026-12-15",
    "cat": "urgent",
