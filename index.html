@@ -81,10 +81,19 @@ Object.assign(U.en,{news:"Posts",like:"Like",share:"Share",see:"See more",t:["da
 let likes=[];try{likes=JSON.parse(localStorage.getItem("likes"))||[]}catch(e){}
 const open=new Set;
 function post(n,i){const u=U[L],id=String(nid(n,i)),t=String(n[L]||n.ar),long=t.length>220&&!open.has(id),P=n.imgs||(n.img?[n.img]:[]);
-return `<article class="post ${n.cat=="urgent"?"urgent":""}"><div class="who"><span class="av">ع</span><div><b>${tr(D.name)}</b><br><a href="#news/${esc(id)}"><small>${esc(n.date)}</small></a> ${u.cats[n.cat]?`<span class="tag">${u.cats[n.cat]}</span>`:""}</div></div><p>${esc(long?t.slice(0,220)+"…":t)}</p>${long?`<button class="chip" data-more="${esc(id)}">${u.see}</button>`:""}<div class="pics">${P.map(p=>`<img src="${esc(p)}" alt="" loading="lazy">`).join("")}</div><div class="act"><button data-like="${esc(id)}" class="${likes.includes(id)?"liked":""}">♥ ${u.like}</button><button data-share="${esc(id)}">↗ ${u.share}</button></div></article>`}
+return `<article class="post ${n.cat=="urgent"?"urgent":""}"><div class="who"><span class="av">ع</span><div><b>${tr(D.name)}</b><br><a href="#news/${esc(id)}"><small>${esc(n.date)}</small></a> ${u.cats[n.cat]?`<span class="tag">${u.cats[n.cat]}</span>`:""}</div></div><p>${esc(long?t.slice(0,220)+"…":t)}</p>${long?`<button class="chip" data-more="${esc(id)}">${u.see}</button>`:""}<div class="pics">${P.map(p=>`<img src="${esc(p)}" alt="" loading="lazy">`).join("")}</div><div class="act"><button data-like="${esc(id)}">♥ ${u.like} <i></i></button><button data-cm="${esc(id)}">💬 ${u.cmt}</button><button data-share="${esc(id)}">↗ ${u.share}</button></div><div id="c-${esc(id)}" hidden></div></article>`}
 function tick(){const e=$("cd");if(!e||!D)return;const s=Math.max(0,Math.floor((new Date((D.bac||"2027-06-06")+"T08:00:00+01:00")-Date.now())/1000));
 const C=["#f2c230","#35a9d6","#79c242","#4cc4ac"],M=[365,24,60,60];
 e.innerHTML=[s/86400,s/3600%24,s/60%60,s%60].map((v,i)=>{const n=Math.floor(v);return `<div class="box"><div class="ring" style="--c:${C[i]};--v:${Math.min(100,n/M[i]*100)}%"><div class="in"><b>${String(n).padStart(2,"0")}</b><small>${U[L].t[i]}</small></div></div></div>`}).join("")}
+Object.assign(U.ar,{cmt:"تعليق",comment:"اكتب تعليقاً",mod:"يظهر التعليق بعد موافقة الإدارة",sent:"تم الإرسال ✓",contactf:"هاتف أو بريد (اختياري)"});
+Object.assign(U.fr,{cmt:"Commenter",comment:"Votre commentaire",mod:"Le commentaire apparaît après validation",sent:"Envoyé ✓",contactf:"Téléphone ou e-mail (facultatif)"});
+Object.assign(U.en,{cmt:"Comment",comment:"Write a comment",mod:"Comments appear after approval",sent:"Sent ✓",contactf:"Phone or email (optional)"});
+let FB=null;window.fbReady=new Promise(r=>window._fbr=r);
+fbReady.then(f=>{FB=f;hydrate()});
+function hydrate(){if(!FB)return;document.querySelectorAll("[data-like]").forEach(b=>{const id=b.dataset.like;FB.count(id).then(n=>b.querySelector("i").textContent=n||"").catch(()=>{});FB.has(id).then(h=>b.classList.toggle("liked",h)).catch(()=>{})})}
+async function loadC(id){const box=$("c-"+id);box.textContent="…";let list=[];try{list=await FB.comments(id)}catch(e){}
+box.innerHTML=list.map(c=>`<p><b>${esc(c.name)}</b> ${esc(c.text)}</p>`).join("")+`<input class="field" data-n placeholder="${U[L].name}" maxlength="40"><textarea class="field" data-t rows="2" maxlength="500" placeholder="${U[L].comment}"></textarea><button class="chip on" data-cs>${U[L].send}</button> <small>${U[L].mod}</small>`;
+box.querySelector("[data-cs]").onclick=async e=>{const n=box.querySelector("[data-n]").value.trim(),t=box.querySelector("[data-t]").value.trim();if(!t)return;try{await FB.addComment(id,n||"—",t);box.querySelector("[data-t]").value="";e.target.textContent="✓"}catch(x){e.target.textContent="⚠"}}}
 function render(){
 const u=U[L],[page,id]=location.hash.slice(1).split("/"),p=page||"home";
 document.documentElement.lang=L;document.documentElement.dir=L=="ar"?"rtl":"ltr";
@@ -97,15 +106,16 @@ const feed=a=>`<div class="feed">${a.map(c=>post(c.n,c.i)).join("")||u.none}</di
 if(p=="news"){const a=id?all.filter(c=>String(nid(c.n,c.i))==id):all.filter(c=>!filter||c.n.cat==filter);if(id)open.add(id);
 h=`<main><div class="feed">${id?`<a class="more" href="#news">${u.back}</a>`:["",...Object.keys(u.cats)].map(k=>`<button class="chip ${filter==k?"on":""}" data-c="${k}">${k?u.cats[k]:u.all}</button>`).join("")}</div>${feed(a)}</main>`}
 else if(p=="about"){h=`<header class="hero" id="hero"><h1>${u.about}</h1><p>${u.place}</p></header><main><div class="post"><p>${tr(D.about)}</p><p>${tr(D.branches)}</p></div><div class="pics">${(D.photos||[]).map(x=>`<img src="${esc(x)}" alt="">`).join("")}</div></main>`}
-else if(p=="contact"){h=`<main><h2>${u.contact}</h2><div class="grid">${[["📍 "+u.addr,D.address||u.place],["📞 "+u.phone,D.phone],["✉️ "+u.email,D.email]].map(([a,b])=>`<div class="card"><div><h3>${a}</h3>${esc(b)||u.soon}</div></div>`).join("")}</div><div class="grid"><div class="post">${D.email||D.wa?`<input class="field" id="cn" placeholder="${u.name}"><textarea class="field" id="cm" rows="5" placeholder="${u.msg}"></textarea><button class="chip on" id="send">${u.send}</button>`:u.noc}</div><iframe title="map" loading="lazy" src="https://maps.google.com/maps?q=36.253997,0.921769&z=16&output=embed"></iframe></div><a class="go" target="_blank" rel="noopener" href="https://maps.app.goo.gl/mi2qw6Hvrf9DHEyg8">📍 ${tr(D.name)}</a></main>`}
+else if(p=="contact"){h=`<main><h2>${u.contact}</h2><div class="grid">${[["📍 "+u.addr,D.address||u.place],["📞 "+u.phone,D.phone],["✉️ "+u.email,D.email]].map(([a,b])=>`<div class="card"><div><h3>${a}</h3>${esc(b)||u.soon}</div></div>`).join("")}</div><div class="grid"><div class="post"><input class="field" id="cn" placeholder="${u.name}"><input class="field" id="cc" placeholder="${u.contactf}"><textarea class="field" id="cm" rows="5" placeholder="${u.msg}"></textarea><button class="chip on" id="send">${u.send}</button> <small id="ok"></small></div><iframe title="map" loading="lazy" src="https://maps.google.com/maps?q=36.253997,0.921769&z=16&output=embed"></iframe></div><a class="go" target="_blank" rel="noopener" href="https://maps.app.goo.gl/mi2qw6Hvrf9DHEyg8">📍 ${tr(D.name)}</a></main>`}
 else h=`<header class="hero" id="hero"><h1>${tr(D.name)}</h1><div class="bacbox"><h2>⏳ ${u.bac}</h2><div id="cd"></div><small>📅 ${esc((D.bac||"2027-06-06").split("-").reverse().join("/"))}</small></div><a class="go" href="#news">${u.news}</a></header><main><div class="feed"><h2>${u.news}</h2></div>${feed(all.slice(0,3))}</main>`;
-$("view").innerHTML=h;show();tick();
+$("view").innerHTML=h;show();tick();hydrate();
 const each=(a,f)=>document.querySelectorAll("["+a+"]").forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
 each("data-c",v=>{filter=v;render()});
 each("data-more",v=>{open.add(v);render()});
-each("data-like",(v,b)=>{likes=likes.includes(v)?likes.filter(x=>x!=v):[...likes,v];b.classList.toggle("liked");try{localStorage.setItem("likes",JSON.stringify(likes))}catch(e){}});
+each("data-like",async(v,b)=>{if(!FB)return;try{b.classList.toggle("liked",await FB.toggle(v));FB.count(v).then(n=>b.querySelector("i").textContent=n||"")}catch(e){}});
+each("data-cm",v=>{const b=$("c-"+v);b.hidden=!b.hidden;if(!b.hidden&&FB)loadC(v)});
 each("data-share",async(v,b)=>{const url=location.href.split("#")[0]+"#news/"+v;try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);b.textContent="✓"}}catch(e){}});
-if($("send"))$("send").onclick=()=>{const t=$("cn").value+"\n"+$("cm").value;if(!$("cm").value.trim())return;location.href=D.wa?"https://wa.me/"+D.wa.replace(/\D/g,"")+"?text="+encodeURIComponent(t):"mailto:"+D.email+"?body="+encodeURIComponent(t)};
+if($("send"))$("send").onclick=async()=>{const t=$("cm").value.trim();if(!t||!FB)return;try{await FB.msg($("cn").value.trim(),$("cc").value.trim(),t);$("cm").value="";$("ok").textContent=u.sent}catch(e){$("ok").textContent="⚠"}};
 }
 setInterval(tick,1000);
 function show(){const e=$("hero"),P=D.photos||[];if(e&&P.length)e.style.backgroundImage=`linear-gradient(#062a2bbb,#062a2bbb),url("${encodeURI(P[slide%P.length])}")`}
@@ -114,6 +124,23 @@ document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{L=b.dataset.l;re
 onhashchange=()=>{render();scrollTo(0,0)};
 render();
 fetch("content.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{D=d;render()}).catch(()=>$("view").textContent="تعذّر تحميل المحتوى");
+</script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,getDoc,setDoc,deleteDoc,collection,addDoc,query,where,getDocs,getCountFromServer}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+try{
+const app=initializeApp({apiKey:"AIzaSyC2pFhSw0RLvDpBrC_yLfZncpz870zbNpg",authDomain:"lycee-laankri.firebaseapp.com",projectId:"lycee-laankri",storageBucket:"lycee-laankri.firebasestorage.app",messagingSenderId:"1016148861530",appId:"1:1016148861530:web:1ef2abec4fbe024e92ae63"}),auth=getAuth(app),db=getFirestore(app);
+await auth.authStateReady();if(!auth.currentUser)await signInAnonymously(auth);
+const uid=()=>auth.currentUser.uid,ref=id=>doc(db,"likes",id+"_"+uid());
+window._fbr({
+count:async id=>(await getCountFromServer(query(collection(db,"likes"),where("post","==",id)))).data().count,
+has:async id=>(await getDoc(ref(id))).exists(),
+toggle:async id=>{if((await getDoc(ref(id))).exists()){await deleteDoc(ref(id));return false}await setDoc(ref(id),{post:id,uid:uid()});return true},
+comments:async id=>(await getDocs(query(collection(db,"comments"),where("post","==",id),where("approved","==",true)))).docs.map(d=>d.data()).sort((a,b)=>a.at-b.at),
+addComment:(post,name,text)=>addDoc(collection(db,"comments"),{post,name,text,uid:uid(),approved:false,at:Date.now()}),
+msg:(name,contact,text)=>addDoc(collection(db,"messages"),{name,contact,text,uid:uid(),at:Date.now()})
+})}catch(e){console.error(e)}
 </script>
 </body>
 </html>

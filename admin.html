@@ -109,5 +109,25 @@ dirty=false;say("تم الحفظ ✓ يظهر بعد دقيقة أو دقيقت�
 };
 onbeforeunload=e=>{if(dirty)e.preventDefault()};
 </script>
+<div class="box" id="fbx"><h2>التعليقات والرسائل</h2>
+<div id="fl"><input id="em" type="email" dir="ltr" placeholder="Email"><input id="pw" type="password" dir="ltr" placeholder="Password"><button id="fin">دخول</button></div>
+<div id="fp" hidden><h3>التعليقات</h3><div id="cl"></div><h3>الرسائل</h3><div id="ml"></div></div><small id="fm"></small></div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,collection,getDocs,updateDoc,deleteDoc,doc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyC2pFhSw0RLvDpBrC_yLfZncpz870zbNpg",authDomain:"lycee-laankri.firebaseapp.com",projectId:"lycee-laankri",storageBucket:"lycee-laankri.firebasestorage.app",messagingSenderId:"1016148861530",appId:"1:1016148861530:web:1ef2abec4fbe024e92ae63"}),auth=getAuth(app),db=getFirestore(app),q=i=>document.getElementById(i);
+const el=(t,x)=>{const e=document.createElement(t);e.textContent=x||"";return e};
+const bt=(t,f)=>{const b=el("button",t);b.onclick=f;return b};
+const when=n=>new Date(n).toLocaleString("en-GB");
+async function load(){
+const C=(await getDocs(collection(db,"comments"))).docs,M=(await getDocs(collection(db,"messages"))).docs;
+q("cl").replaceChildren(...C.map(d=>{const c=d.data(),b=el("div");b.className="box";b.append(el("p",(c.approved?"✓ ":"⏳ ")+c.name+": "+c.text),el("small",when(c.at)+" — "+c.post),el("br"));
+if(!c.approved)b.append(bt("قبول",async()=>{await updateDoc(doc(db,"comments",d.id),{approved:true});load()}));
+b.append(bt("حذف",async()=>{await deleteDoc(doc(db,"comments",d.id));load()}));return b}));
+q("ml").replaceChildren(...M.map(d=>{const m=d.data(),b=el("div");b.className="box";b.append(el("p",m.name+" ("+(m.contact||"—")+"): "+m.text),el("small",when(m.at)),el("br"),bt("حذف",async()=>{await deleteDoc(doc(db,"messages",d.id));load()}));return b}));
+if(!C.length)q("cl").textContent="لا توجد تعليقات";if(!M.length)q("ml").textContent="لا توجد رسائل"}
+q("fin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,q("em").value.trim(),q("pw").value);q("fl").hidden=true;q("fp").hidden=false;q("fm").textContent="";await load()}catch(e){q("fm").textContent="تعذّر الدخول ("+(e.code||e.message)+")"}};
+</script>
 </body>
 </html>
